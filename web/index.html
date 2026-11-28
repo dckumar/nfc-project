@@ -109,8 +109,10 @@ html[data-skin=champagne] .lead{background:#14110A;border:1px solid var(--gold)}
 html[data-skin=champagne] .lead h2{color:var(--gold)}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px 16px;padding:0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gal::-webkit-scrollbar{display:none}
-.gal img{flex:0 0 86%;width:86%;height:230px;object-fit:cover;border-radius:14px;scroll-snap-align:center;background:var(--line)}
-.gal.one img{flex-basis:100%;width:100%}
+.gal{align-items:center}
+.gal img{flex:0 0 auto;display:block;width:auto;height:auto;max-height:260px;max-width:calc(100% - 24px);border-radius:14px;scroll-snap-align:center}
+.gal.one{justify-content:center}
+.gal.one img{max-width:100%}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;overflow-wrap:anywhere}
 .toast.on{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
