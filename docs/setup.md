@@ -6,12 +6,13 @@
 2. **Extensions → Apps Script**. Replace the default code with `backend/Code.gs`.
 3. **Project Settings (gear icon) → Script Properties → Add script property**: `ADMIN_PIN` = your PIN (4+ characters). It stays out of the code and out of GitHub. Optionally set `NOTIFY_EMAIL` in `Code.gs` (blank = your Google account).
 4. Click **+ → HTML**, name it exactly `Admin`, paste `backend/Admin.html`. Save.
-5. Pick the `setup` function in the toolbar and **Run**. Approve permissions — Google shows "app isn't verified": click **Advanced → Go to (project)**. This creates the **Profile** and **Leads** tabs.
-6. **Deploy → New deployment → Select type: Web app**
+5. **Services (+) → People API → Add** (needed for "Save to Google Contacts").
+6. Pick the `setup` function in the toolbar and **Run**. Approve permissions — Google shows "app isn't verified": click **Advanced → Go to (project)**. This creates the **Profile** and **Leads** tabs. Then run `authorizeContacts` once and approve Contacts access.
+7. **Deploy → New deployment → Select type: Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Copy the **Web app URL** (ends in `/exec`).
-7. Admin page = that URL + `?admin=1`. Bookmark it on your phone.
+8. Admin page = that URL + `?admin=1`. Bookmark it on your phone.
 
 > Changed `Code.gs` later? **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** The URL stays the same.
 

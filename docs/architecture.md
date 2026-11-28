@@ -25,7 +25,7 @@ flowchart TB
 | Card page | Static host (Netlify / GitHub Pages / cedarhouse.in) | Shows your details, saves vCard, WhatsApp enquiries, lead form. Caches the last profile so it loads instantly. Falls back to built-in details if the backend is unreachable. |
 | Apps Script backend | Bound to your Google Sheet, deployed as a web app | `GET` → profile JSON · `POST` → save lead + email · `?admin=1` → admin page. |
 | Google Sheet | Your Google Drive | `Profile` tab = card content. `Leads` tab = enquiries (Received, Name, Phone, Email, Interested in, Date, Guests, Message, Status). |
-| Admin page | Served by Apps Script | Edit details, view latest 50 leads with Call / WhatsApp / Email buttons. PIN with lockout after 5 wrong tries (15 min). |
+| Admin page | Served by Apps Script | Edit details, view latest 50 leads with Call / WhatsApp / Email buttons and one-click **Save to Google Contacts** (group "Cedar Leads", skips duplicates, marks the lead "In Contacts"). PIN with lockout after 5 wrong tries (15 min). |
 
 ## Tap-to-lead workflow
 
@@ -37,6 +37,7 @@ flowchart TB
   O --> L[Leave details<br/>date, guests, message]
   L --> R[Row in Leads tab + email to you<br/>within seconds]
   R --> F[You call or WhatsApp<br/>from admin Leads tab or the email]
+  R --> G[Save to Google Contacts<br/>one click in admin, group Cedar Leads]
 ```
 
 ## Updating details
