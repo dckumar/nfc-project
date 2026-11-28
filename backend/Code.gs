@@ -35,7 +35,9 @@ const FIELDS = [
   ['pavilion_instagram', 'Cedar Pavilion · Instagram link',    ''],
   ['pavilion_brochure',  'Cedar Pavilion · brochure link (PDF/Drive)', ''],
   ['pavilion_listing',   'Cedar Pavilion · WedMeGood link',    'https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570'],
-  ['theme',              'Card theme (classic, noir, champagne)', 'classic']
+  ['theme',              'Card theme (classic, noir, champagne)', 'classic'],
+  ['house_phone',        'Cedar House · phone (calls & WhatsApp)', ''],
+  ['pavilion_phone',     'Cedar Pavilion · phone (calls & WhatsApp)', '']
 ];
 const THEMES = ['classic', 'noir', 'champagne'];
 const URL_KEYS = /(^linkedin$|^maps$|_website$|_instagram$|_brochure$|_listing$)/;

@@ -116,7 +116,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     inp.id = 'f_' + r[0]; inp.name = r[0]; inp.value = r[2];
     if (/(link|website)/i.test(r[1])) { inp.type = 'url'; inp.placeholder = 'https://'; }
     if (r[0] === 'email') inp.type = 'email';
-    if (r[0] === 'phone' || r[0] === 'whatsapp') inp.type = 'tel';
+    if (r[0] === 'phone' || r[0] === 'whatsapp' || /_phone$/.test(r[0])) { inp.type = 'tel'; inp.placeholder = '+91 98xxx xxxxx'; }
     wrap.append(lab, inp);
     return wrap;
   };
@@ -126,7 +126,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     GROUPS.forEach(([title, test]) => {
       const h = document.createElement('h2'); h.textContent = title;
       const card = document.createElement('div'); card.className = 'card';
-      data.rows.filter(r => test(r[0])).forEach(r => card.append(field(r)));
+      data.rows.filter(r => test(r[0])).sort((x, y) => (/_phone$/.test(y[0]) ? 1 : 0) - (/_phone$/.test(x[0]) ? 1 : 0)).forEach(r => card.append(field(r)));
       box.append(h, card);
     });
     box.firstChild.style.borderTop = '0';
