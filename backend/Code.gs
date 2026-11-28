@@ -18,7 +18,8 @@ const FIELDS = [
   // key,                 label shown in admin,                default value
   ['first',              'First name',                         'D Chethan'],
   ['last',               'Surname',                            'Kumar'],
-  ['title',              'Title',                              'Owner'],
+  ['title',              'Title',                              'Chairman'],
+  ['company',            'Company / group',                    'Cedar Group'],
   ['phone',              'Phone',                              '+91 90000 00000'],
   ['whatsapp',           'WhatsApp number (digits only, with 91)', '919000000000'],
   ['email',              'Email',                              'chethan@cedarhouse.in'],
