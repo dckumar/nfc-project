@@ -34,8 +34,10 @@ const FIELDS = [
   ['pavilion_website',   'Cedar Pavilion · website',           'https://cedarhouse.in'],
   ['pavilion_instagram', 'Cedar Pavilion · Instagram link',    ''],
   ['pavilion_brochure',  'Cedar Pavilion · brochure link (PDF/Drive)', ''],
-  ['pavilion_listing',   'Cedar Pavilion · WedMeGood link',    'https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570']
+  ['pavilion_listing',   'Cedar Pavilion · WedMeGood link',    'https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570'],
+  ['theme',              'Card theme (classic, noir, champagne)', 'classic']
 ];
+const THEMES = ['classic', 'noir', 'champagne'];
 const URL_KEYS = /(^linkedin$|^maps$|_website$|_instagram$|_brochure$|_listing$)/;
 const LEAD_HEADERS = ['Received', 'Name', 'Phone', 'Email', 'Interested in', 'Date', 'Guests', 'Message', 'Status'];
 
@@ -105,6 +107,7 @@ function doPost(e) {
 
 function adminLoad(pin) {
   checkPin_(pin);
+  ensureProfileRows_();
   const sh = profileSheet_();
   const rows = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 3).getDisplayValues();
   return { rows: rows.filter(r => r[0]), sheetUrl: SpreadsheetApp.getActive().getUrl() };
@@ -112,6 +115,7 @@ function adminLoad(pin) {
 
 function adminSave(pin, values) {
   checkPin_(pin);
+  ensureProfileRows_();
   const sh = profileSheet_();
   const range = sh.getRange(2, 1, sh.getLastRow() - 1, 3);
   const rows = range.getValues();
@@ -122,6 +126,7 @@ function adminSave(pin, values) {
     let v = String(values[k] || '').trim().slice(0, 500);
     if (v && URL_KEYS.test(k) && !/^https?:\/\//i.test(v)) v = 'https://' + v;
     if (k === 'whatsapp') v = v.replace(/\D/g, '');
+    if (k === 'theme' && THEMES.indexOf(v) < 0) v = 'classic';
     r[2] = v;
   });
   sh.getRange(2, 3, rows.length, 1).setNumberFormat('@').setValues(rows.map(r => [r[2]]));
@@ -199,6 +204,13 @@ function getProfile_() {
     });
   }
   return out;
+}
+
+/** Adds any Profile rows that newer versions introduced (e.g. theme). */
+function ensureProfileRows_() {
+  const sh = profileSheet_();
+  const have = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => r[0]) : [];
+  FIELDS.filter(f => have.indexOf(f[0]) < 0).forEach(f => sh.appendRow([f[0], f[1], f[2]]));
 }
 
 function profileSheet_() {

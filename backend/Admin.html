@@ -13,6 +13,10 @@ h2{font:400 21px/1.2 "Playfair Display",serif;margin:26px 0 10px;padding-top:16p
 .muted{color:#6b6660;font-size:14px;margin:0 0 18px}
 .card{background:#fff;border:1.5px solid #ece7dc;border-radius:18px;padding:18px}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
+select{width:100%;font:16px "Josefin Sans",sans-serif;padding:12px 13px;min-height:46px;border:1.5px solid #e0d9ca;border-radius:12px;background:#fff;color:#111}
+.swatches{display:flex;gap:12px;margin:4px 0 12px}
+.sw{width:56px;height:56px;min-height:0;padding:0;border-radius:14px;border:2px solid #e0d9ca}
+.sw.on{border-color:#111;box-shadow:0 0 0 3px #e2b616}
 input,textarea{width:100%;font:16px "Josefin Sans",sans-serif;padding:12px 13px;min-height:46px;border:1.5px solid #e0d9ca;border-radius:12px;background:#fff;color:#111}
 textarea{min-height:70px;resize:vertical}
 input:focus,textarea:focus{outline:2px solid #e2b616;border-color:#e2b616}
@@ -81,13 +85,33 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
 {
   let PIN = '';
   const $ = id => document.getElementById(id);
-  const GROUPS = [['You', k => !/^(house|pavilion)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)]];
+  const GROUPS = [['Card theme', k => k === 'theme'], ['You', k => k !== 'theme' && !/^(house|pavilion)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)]];
 
   const field = r => {
     const wrap = document.createElement('div');
     const lab = document.createElement('label');
     lab.htmlFor = 'f_' + r[0];
     lab.textContent = r[1].replace(/^Cedar (House|Pavilion) · /, '');
+    if (r[0] === 'theme') {
+      lab.textContent = 'Theme';
+      const sel = document.createElement('select');
+      sel.id = 'f_theme'; sel.name = 'theme';
+      [['classic', 'Classic (white & black)'], ['noir', 'Noir Gold (black & gold)'], ['champagne', 'Champagne Gold (cream & gold)']].forEach(([v, l]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o);
+      });
+      sel.value = ['classic', 'noir', 'champagne'].includes(r[2]) ? r[2] : 'classic';
+      const sw = document.createElement('div'); sw.className = 'swatches';
+      [['classic', '#ffffff', '#111111'], ['noir', '#0E0D0B', '#D4AF37'], ['champagne', '#F5EDDA', '#C9A227']].forEach(([v, bg, fg]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.setAttribute('aria-label', v);
+        b.style.background = 'linear-gradient(135deg,' + bg + ' 50%,' + fg + ' 50%)';
+        b.addEventListener('click', () => { sel.value = v; mark(); });
+        sw.append(b);
+      });
+      const mark = () => [...sw.children].forEach((b, i) => b.classList.toggle('on', ['classic', 'noir', 'champagne'][i] === sel.value));
+      sel.addEventListener('change', mark); mark();
+      wrap.append(lab, sw, sel);
+      return wrap;
+    }
     const inp = document.createElement(/_tag$/.test(r[0]) ? 'textarea' : 'input');
     inp.id = 'f_' + r[0]; inp.name = r[0]; inp.value = r[2];
     if (/(link|website)/i.test(r[1])) { inp.type = 'url'; inp.placeholder = 'https://'; }
@@ -126,7 +150,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
   $('profile').addEventListener('submit', e => {
     e.preventDefault();
     const vals = {};
-    $('fields').querySelectorAll('input,textarea').forEach(i => vals[i.name] = i.value);
+    $('fields').querySelectorAll('input,textarea,select').forEach(i => vals[i.name] = i.value);
     const m = $('saveMsg'); m.className = 'msg'; m.textContent = 'Saving…';
     google.script.run
       .withSuccessHandler(() => { m.className = 'msg ok'; m.textContent = 'Saved. Your card page is updated.'; })
