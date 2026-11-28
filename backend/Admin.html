@@ -32,6 +32,8 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
 .lead .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lead .acts a{flex:1;text-align:center;padding:10px;border-radius:10px;background:#f7f5f0;color:#111;text-decoration:none;font-weight:600;font-size:14px;min-width:90px}
 .empty{color:#6b6660;text-align:center;padding:30px 0}
+.save-c{width:100%;margin-top:8px;min-height:44px;font-size:15px;background:#111;color:#fff}
+.save-c:disabled{background:#eef6ef;color:#1f7a3f;cursor:default}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -104,7 +106,10 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     PIN = $('pin').value;
     $('loginMsg').textContent = 'Checking…';
     google.script.run
-      .withSuccessHandler(d => { $('loginMsg').textContent = ''; showProfile(d); })
+      .withSuccessHandler(d => {
+        $('loginMsg').textContent = ''; showProfile(d);
+        try { google.script.url.getLocation(loc => { if (loc.parameter && loc.parameter.tab === 'leads') tab('l'); }); } catch (e) {}
+      })
       .withFailureHandler(err => { $('loginMsg').textContent = err.message.replace(/^Exception: /, ''); })
       .adminLoad(PIN);
   });
@@ -137,7 +142,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
         box.innerHTML = '';
         if (!rows.length) { box.innerHTML = '<p class="empty">No leads yet. They appear here when someone fills the form on your card.</p>'; return; }
         rows.forEach(r => {
-          const [when, name, phone, email, interest, date, guests, message] = r;
+          const [when, name, phone, email, interest, date, guests, message, status, row] = r;
           const el = document.createElement('div'); el.className = 'lead';
           const b = document.createElement('b'); b.textContent = name;
           const meta = document.createElement('div'); meta.className = 'meta';
@@ -149,7 +154,19 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
           const add = (label, href) => { const a = document.createElement('a'); a.textContent = label; a.href = href; acts.append(a); };
           if (digits) { add('Call', 'tel:' + phone.replace(/\s/g, '')); add('WhatsApp', 'https://wa.me/' + (digits.length === 10 ? '91' + digits : digits)); }
           if (email) add('Email', 'mailto:' + email);
-          el.append(acts);
+          const sv = document.createElement('button');
+          sv.type = 'button'; sv.className = 'save-c';
+          const done = status === 'In Contacts';
+          sv.textContent = done ? '✓ In Google Contacts' : 'Save to Google Contacts';
+          sv.disabled = done;
+          sv.addEventListener('click', () => {
+            sv.disabled = true; sv.textContent = 'Saving…';
+            google.script.run
+              .withSuccessHandler(res => { sv.textContent = res.status === 'exists' ? '✓ Already in Contacts' : '✓ Saved to Contacts'; })
+              .withFailureHandler(err => { sv.disabled = false; sv.textContent = 'Retry: ' + err.message.replace(/^Exception: /, ''); })
+              .adminSaveContact(PIN, row);
+          });
+          el.append(acts, sv);
           box.append(el);
         });
       })

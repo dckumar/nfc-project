@@ -133,7 +133,71 @@ function adminLeads(pin) {
   const sh = SpreadsheetApp.getActive().getSheetByName('Leads');
   if (!sh || sh.getLastRow() < 2) return [];
   const start = Math.max(2, sh.getLastRow() - 49);
-  return sh.getRange(start, 1, sh.getLastRow() - start + 1, LEAD_HEADERS.length).getDisplayValues().reverse();
+  return sh.getRange(start, 1, sh.getLastRow() - start + 1, LEAD_HEADERS.length).getDisplayValues()
+    .map((r, i) => r.concat(start + i))            // last element = sheet row number
+    .reverse();
+}
+
+/**
+ * Saves a lead (by sheet row) to Google Contacts in the "Cedar Leads" group.
+ * Needs the People API advanced service (Services → People API).
+ * Returns { status: 'created' | 'exists', name }.
+ */
+function adminSaveContact(pin, row) {
+  checkPin_(pin);
+  row = Number(row);
+  const sh = SpreadsheetApp.getActive().getSheetByName('Leads');
+  if (!sh || !(row >= 2) || row > sh.getLastRow()) throw new Error('Lead not found');
+  const [when, name, phone, email, interest, date, guests, message] =
+    sh.getRange(row, 1, 1, LEAD_HEADERS.length).getDisplayValues()[0];
+  const statusCell = sh.getRange(row, LEAD_HEADERS.indexOf('Status') + 1);
+
+  const digits = String(phone).replace(/\D/g, '');
+  const e164 = digits.length === 10 ? '+91' + digits : (digits ? '+' + digits : '');
+
+  // Already in contacts? (search by phone, then email)
+  const existing = findContact_(digits.slice(-10)) || (email && findContact_(email));
+  if (existing) {
+    statusCell.setValue('In Contacts');
+    return { status: 'exists', name: name };
+  }
+
+  const note = ['Lead from NFC card', interest && 'Interested in: ' + interest, date && 'Date: ' + date,
+    guests && 'Guests: ' + guests, message && 'Message: ' + message, 'Received: ' + when].filter(Boolean).join('\n');
+  const parts = String(name).trim().split(/\s+/);
+  const contact = {
+    names: [{ givenName: parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0], familyName: parts.length > 1 ? parts[parts.length - 1] : '' }],
+    biographies: [{ value: note, contentType: 'TEXT_PLAIN' }],
+    memberships: [{ contactGroupMembership: { contactGroupResourceName: leadsGroup_() } }]
+  };
+  if (e164) contact.phoneNumbers = [{ value: e164, type: 'mobile' }];
+  if (email) contact.emailAddresses = [{ value: email, type: 'home' }];
+  People.People.createContact(contact);
+  statusCell.setValue('In Contacts');
+  return { status: 'created', name: name };
+}
+
+/** Run once from the editor to grant Contacts permission. */
+function authorizeContacts() {
+  leadsGroup_();
+  return 'Contacts access OK';
+}
+
+function leadsGroup_() {
+  const NAME = 'Cedar Leads';
+  const res = People.ContactGroups.list({ pageSize: 200 });
+  const g = (res.contactGroups || []).find(x => x.name === NAME);
+  if (g) return g.resourceName;
+  return People.ContactGroups.create({ contactGroup: { name: NAME } }).resourceName;
+}
+
+function findContact_(q) {
+  if (!q) return null;
+  try {
+    People.People.searchContacts({ query: '', readMask: 'names' });   // warm-up, required by the API
+    const r = People.People.searchContacts({ query: String(q), readMask: 'names,phoneNumbers,emailAddresses' });
+    return (r.results || []).length ? r.results[0].person : null;
+  } catch (e) { return null; }
 }
 
 /* ---------- helpers ---------- */
@@ -187,7 +251,8 @@ function notify_(l) {
     'Message: ' + strip(l.message),
     '',
     wa ? 'Reply on WhatsApp: ' + wa : '',
-    'All leads: ' + SpreadsheetApp.getActive().getUrl()
+    'Save to Google Contacts / all leads: ' + ScriptApp.getService().getUrl() + '?admin=1&tab=leads',
+    'Sheet: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
   MailApp.sendEmail({ to: to, subject: 'New lead: ' + strip(l.name) + (l.interest ? ' · ' + strip(l.interest) : ''), body: body,
     replyTo: /@/.test(l.email) ? strip(l.email) : to });
