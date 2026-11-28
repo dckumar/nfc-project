@@ -251,7 +251,7 @@ const render = () => {
       <img src="${P.theme === 'noir' ? b.logoGold : b.logo}" alt="${esc(b.name)} logo">
       <p class="tag">${esc(P[b.key + "_tag"])}</p>
       <div class="acts">
-        <a class="act primary" href="https://wa.me/${esc(brandWa(b))}?text=${encodeURIComponent(b.enquire)}" target="_blank" rel="noopener">${svg(I.wa)}Enquire on WhatsApp</a>
+        ${brandWa(b) ? `<a class="act primary" href="https://wa.me/${esc(brandWa(b))}?text=${encodeURIComponent(b.enquire)}" target="_blank" rel="noopener">${svg(I.wa)}Enquire on WhatsApp</a>` : ''}
         ${links(b).map(l => `<a class="act" href="${esc(l.h)}"${ext(l.h)}>${svg(I[l.k])}${esc(l.l)}</a>`).join('')}
       </div>
       <ul class="facts">${b.facts.map(f => `<li><span>${esc(f[0])}</span><span>${esc(f[1])}</span></li>`).join('')}</ul>
