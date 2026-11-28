@@ -38,6 +38,8 @@ const FIELDS = [
   ['theme',              'Card theme (classic, noir, champagne)', 'classic'],
   ['house_phone',        'Cedar House · phone (calls & WhatsApp)', ''],
   ['pavilion_phone',     'Cedar Pavilion · phone (calls & WhatsApp)', ''],
+  ['house_photos',       'Cedar House · photos', ''],
+  ['pavilion_photos',    'Cedar Pavilion · photos', ''],
   ['show_phone',         'Show my personal number', 'yes'],
   ['show_house_phone',   'Show Cedar House number', 'yes'],
   ['show_pavilion_phone','Show Cedar Pavilion number', 'yes']
@@ -128,7 +130,8 @@ function adminSave(pin, values) {
   rows.forEach(r => {
     const k = r[0];
     if (!valid.has(k) || !(k in values)) return;
-    let v = String(values[k] || '').trim().slice(0, 500);
+    let v = String(values[k] || '').trim().slice(0, /_photos$/.test(k) ? 5000 : 500);
+    if (/_photos$/.test(k)) v = v.split(/\s+/).filter(u => /^https:\/\//.test(u)).join('\n');
     if (v && URL_KEYS.test(k) && !/^https?:\/\//i.test(v)) v = 'https://' + v;
     if (k === 'whatsapp') v = v.replace(/\D/g, '');
     if (k === 'theme' && THEMES.indexOf(v) < 0) v = 'classic';
@@ -181,6 +184,39 @@ function adminSaveContact(pin, row, data) {
   const created = People.People.createContact(contact);
   sh.getRange(row, LEAD_HEADERS.indexOf('Status') + 1).setValue('In Contacts');
   return { status: 'created', resourceName: created.resourceName };
+}
+
+/**
+ * Uploads a photo for a brand (house | pavilion) to Drive folder "Cedar NFC Card Photos",
+ * shares it view-only by link, and adds it to that brand's photo list. Returns the new list.
+ */
+function adminUploadPhoto(pin, brand, base64, mime, name) {
+  checkPin_(pin);
+  if (['house', 'pavilion'].indexOf(brand) < 0) throw new Error('Unknown section');
+  if (!/^image\/(jpeg|png|webp)$/.test(String(mime))) throw new Error('Only JPG, PNG or WebP photos');
+  const bytes = Utilities.base64Decode(String(base64));
+  if (bytes.length > 8 * 1024 * 1024) throw new Error('Photo too large (max 8 MB)');
+  const it = DriveApp.getFoldersByName('Cedar NFC Card Photos');
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder('Cedar NFC Card Photos');
+  const file = folder.createFile(Utilities.newBlob(bytes, mime, String(name || 'photo').slice(0, 80)));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const url = 'https://lh3.googleusercontent.com/d/' + file.getId() + '=w1600';
+  ensureProfileRows_();
+  const sh = profileSheet_();
+  const keys = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => r[0]);
+  const row = keys.indexOf(brand + '_photos') + 2;
+  const cell = sh.getRange(row, 3);
+  const list = String(cell.getDisplayValue() || '').split(/\s+/).filter(Boolean);
+  if (list.length >= 12) throw new Error('Up to 12 photos per section');
+  list.push(url);
+  cell.setNumberFormat('@').setValue(list.join('\n'));
+  return list;
+}
+
+/** Run once from the editor to grant Drive permission for photo uploads. */
+function authorizeDrive() {
+  DriveApp.getRootFolder();
+  return 'Drive access OK';
 }
 
 /** Run once from the editor to grant Contacts permission. */
