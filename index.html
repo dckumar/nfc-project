@@ -6,6 +6,13 @@
 <title>D Chethan Kumar · Cedar</title>
 <meta name="description" content="D Chethan Kumar — Cedar House villas & Cedar Pavilion wedding venue, Marsur, Bangalore. Tap to save contact.">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png">
+<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cedar Card">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
@@ -398,6 +405,10 @@ form.addEventListener('submit', async e => {
   }
 });
 }
+</script>
+<script>
+// Installable app: works offline at meetings (shows the last saved card)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 </script>
 </body>
 </html>
