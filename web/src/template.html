@@ -113,6 +113,23 @@ html[data-skin=champagne] .lead h2{color:var(--gold)}
 .gal img{flex:0 0 auto;display:block;width:auto;height:auto;max-height:260px;max-width:calc(100% - 24px);border-radius:14px;scroll-snap-align:center}
 .gal.one{justify-content:center}
 .gal.one img{max-width:100%}
+/* BNI Red theme */
+.bni{margin:0 0 18px}
+.bni-logos{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}
+.bni-logos:empty{display:none}
+.bni-logos img{max-height:72px;max-width:44%;width:auto;height:auto;object-fit:contain}
+.bni-badge{display:inline-block;margin:0;padding:6px 14px;border-radius:999px;background:#CF2030;color:#fff;font-size:13px;font-weight:600}
+html[data-skin=bni]{--bg:#F4F4F4;--card:#fff;--ink:#1F1F1F;--muted:#555;--gold:#CF2030;--gold-d:#CF2030;--line:#E6E6E6}
+html[data-skin=bni] .wrap{border-top:3px solid var(--gold)}
+html[data-skin=bni] .flour{display:none}
+html[data-skin=bni] h1{margin-bottom:6px}
+html[data-skin=bni] h1::after{content:"";display:block;width:64px;height:3px;margin:14px auto 0;border-radius:2px;background:var(--gold)}
+html[data-skin=bni] .save,html[data-skin=bni] .act.primary{background:var(--gold);color:#fff;box-shadow:none}
+html[data-skin=bni] .save svg,html[data-skin=bni] .act.primary svg{color:#fff}
+html[data-skin=bni] .tile svg,html[data-skin=bni] .act svg,html[data-skin=bni] .loc svg{color:var(--gold)}
+html[data-skin=bni] .act{background:#F4F4F4}
+html[data-skin=bni] .lead{background:#1F1F1F;border:1px solid var(--gold)}
+html[data-skin=bni] .lead button{background:var(--gold);color:#fff}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;overflow-wrap:anywhere}
 .toast.on{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -121,6 +138,10 @@ html[data-skin=champagne] .lead h2{color:var(--gold)}
 <body>
 <div class="wrap">
   <header class="top">
+    <div class="bni" id="bni" hidden>
+      <div class="bni-logos" id="bniLogos"></div>
+      <p class="bni-badge" id="bniBadge"></p>
+    </div>
     <h1 id="name"></h1>
     <img class="flour" src="__FLOUR__" alt="" aria-hidden="true">
     <p class="role" id="role"></p>
@@ -195,7 +216,8 @@ const P = {
   pavilion_listing:"https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570",
   theme:"classic",
   house_phone:"", pavilion_phone:"",
-  house_photos:"", pavilion_photos:""
+  house_photos:"", pavilion_photos:"",
+  bni_chapter:"", bni_logo:"", bni_chapter_logo:""
 };
 const BRANDS = [
   {key:"house", name:"Cedar House", logo:"__HOUSE__", logoGold:"__HOUSEGOLD__", listing:"Airbnb",
@@ -239,10 +261,19 @@ const links = b => [
   {k:"star",l:b.listing,   h:P[b.key + "_listing"]}
 ].map(x => ({...x, h:safeUrl(x.h)})).filter(x => x.h);
 
-const SKINS = {classic:'#ffffff', noir:'#0E0D0B', champagne:'#F5EDDA'};
+const SKINS = {classic:'#ffffff', noir:'#0E0D0B', champagne:'#F5EDDA', bni:'#ffffff'};
 const render = () => {
   const skin = SKINS[P.theme] ? P.theme : 'classic';
   document.documentElement.dataset.skin = skin;
+  /* BNI block: only with the BNI theme */
+  const isBni = skin === 'bni';
+  $('bni').hidden = !isBni;
+  if (isBni) {
+    const ch = String(P.bni_chapter || '').trim();
+    $('bniBadge').textContent = ch ? 'Member · ' + (/chapter$/i.test(ch) ? ch : ch + ' Chapter') : 'Proud BNI Member';
+    $('bniLogos').innerHTML = [[P.bni_logo, 'Proud BNI Member'], [P.bni_chapter_logo, (ch || 'BNI') + ' chapter logo']]
+      .filter(x => safeUrl(x[0])).map(x => `<img src="${esc(x[0])}" alt="${esc(x[1])}">`).join('');
+  }
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = SKINS[skin];
   document.title = full() + " · Cedar House & Cedar Pavilion";
   $('name').textContent = full();
