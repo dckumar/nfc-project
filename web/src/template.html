@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D Chethan Kumar · Cedar</title>
+<meta name="description" content="D Chethan Kumar — Cedar House villas & Cedar Pavilion wedding venue, Marsur, Bangalore. Tap to save contact.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet luxury — an engraved estate card handed over at a wedding.
+IDEA: the brand's own monogram card: black serif, gold flourish, lots of white.
+PICTURE: the two real logos, each heading its own panel, joined by the gold flourish.
+COLOUR and TYPE: white ground, black ink, brand gold #e2b616; Playfair Display + Josefin Sans (the logo's lettering).
+LAYOUT: one phone column — name, Save contact, personal links, Cedar House panel, Cedar Pavilion panel.
+*/
+:root{color-scheme:light;--bg:#f7f5f0;--card:#fff;--ink:#111;--muted:#6b6660;--gold:#e2b616;--gold-d:#a8860a;--line:#ece7dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Josefin Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--card);box-shadow:0 0 50px rgba(0,0,0,.06);padding-top:env(safe-area-inset-top)}
+.top{text-align:center;padding:40px 24px 8px}
+.mono{font:400 76px/1 "Playfair Display",serif;margin:0}
+.flour{display:block;width:240px;max-width:70%;height:auto;margin:10px auto 14px}
+h1{font:400 38px/1.05 "Playfair Display",serif;margin:0;letter-spacing:.01em}
+.role{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.role b{color:var(--ink);font-weight:600}
+.save{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 24px 10px;width:calc(100% - 48px);min-height:56px;border:0;border-radius:14px;background:#111;color:#fff;font:600 17px "Josefin Sans",sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .15s}
+.save svg{width:22px;height:22px;color:var(--gold)}
+.save:active{transform:scale(.98)}
+.sub{display:flex;gap:10px;margin:0 24px}
+.sub button{flex:1;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 15px "Josefin Sans",sans-serif;cursor:pointer}
+.me{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:22px 24px 6px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;transition:transform .15s}
+.tile:active{transform:scale(.96)}
+.tile svg{width:24px;height:24px}
+.brand{margin:22px 16px 0;border:1.5px solid var(--line);border-radius:22px;padding:22px 18px 20px;background:#fff}
+.brand img{display:block;height:150px;width:auto;margin:0 auto 10px}
+.brand p.tag{text-align:center;color:var(--muted);margin:0 0 16px;font-size:15px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;background:#f7f5f0;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.act svg{flex:none;width:22px;height:22px;color:var(--gold-d)}
+.act.primary{grid-column:1/-1;background:#111;color:#fff;justify-content:center}
+.act.primary svg{color:var(--gold)}
+.facts{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.facts li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.facts li span:last-child{color:var(--muted);text-align:right;white-space:nowrap}
+.loc{display:flex;gap:12px;align-items:center;margin:22px 24px 0;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.loc svg{width:22px;height:22px;color:var(--gold-d);flex:none}
+.loc small{display:block;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 24px calc(28px + env(safe-area-inset-bottom))}
+.lead{margin:22px 16px 0;border-radius:22px;padding:22px 18px;background:#111;color:#fff}
+.lead h2{font:400 26px/1.1 "Playfair Display",serif;margin:0;color:#fff}
+.lead-sub{margin:6px 0 4px;color:#cfc8b8;font-size:15px}
+.lead label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px;color:#e9e3d6}
+.lead input,.lead select,.lead textarea{width:100%;font:16px "Josefin Sans",sans-serif;min-height:48px;padding:12px 13px;border-radius:12px;border:1.5px solid #3a3733;background:#1c1b19;color:#fff;color-scheme:dark}
+.lead textarea{resize:vertical;min-height:84px}
+.lead input:focus,.lead select:focus,.lead textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.lead .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+.lead button{width:100%;margin-top:6px;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#111;font:600 17px "Josefin Sans",sans-serif;cursor:pointer}
+.lead button:disabled{opacity:.6}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lf-msg{min-height:20px;margin:10px 0 0;font-size:14px}.lf-msg.err{color:#ffb4a8}
+.lf-done{padding:16px 0 4px}.lf-done b{font:400 22px "Playfair Display",serif;color:var(--gold)}.lf-done p{margin:6px 0 0;color:#e9e3d6}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;overflow-wrap:anywhere}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="name"></h1>
+    <img class="flour" src="__FLOUR__" alt="" aria-hidden="true">
+    <p class="role" id="role"></p>
+  </header>
+
+  <button class="save" id="save" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+    Save contact
+  </button>
+  <div class="sub">
+    <button type="button" id="share">Share</button>
+    <button type="button" id="copy">Copy link</button>
+  </div>
+
+  <nav class="me" id="me"></nav>
+  <div id="brands"></div>
+  <section class="lead" id="contact">
+    <h2>Leave your details</h2>
+    <p class="lead-sub">I'll get back to you personally.</p>
+    <form id="leadForm" novalidate>
+      <label for="lf_name">Name</label>
+      <input id="lf_name" name="name" autocomplete="name" required maxlength="100">
+      <label for="lf_phone">Phone</label>
+      <input id="lf_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
+      <label for="lf_email">Email</label>
+      <input id="lf_email" name="email" type="email" autocomplete="email" maxlength="120">
+      <label for="lf_interest">Interested in</label>
+      <select id="lf_interest" name="interest">
+        <option>A stay at Cedar House</option>
+        <option>Wedding / event at Cedar Pavilion</option>
+        <option>Both</option>
+        <option>Just connecting</option>
+      </select>
+      <div class="two">
+        <div><label for="lf_date">Date (if known)</label><input id="lf_date" name="date" type="date"></div>
+        <div id="lf_guestsWrap" hidden><label for="lf_guests">Guests</label><input id="lf_guests" name="guests" type="number" min="1" max="5000" inputmode="numeric"></div>
+      </div>
+      <label for="lf_message">Message</label>
+      <textarea id="lf_message" name="message" rows="3" maxlength="1000"></textarea>
+      <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="lf-msg" id="lf_msg" role="alert"></p>
+      <button type="submit">Send</button>
+    </form>
+    <div class="lf-done" id="lf_done" hidden><b>Thank you, <span id="lf_doneName"></span>.</b><p>Your details reached me. I'll be in touch soon.</p></div>
+  </section>
+  <a class="loc" id="loc" target="_blank" rel="noopener"></a>
+  <footer id="foot"></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ========== 1. PASTE YOUR APPS SCRIPT WEB APP URL HERE ========== */
+const API_URL = "";   // e.g. "https://script.google.com/macros/s/AKfy.../exec"
+/* ================================================================
+   Everything below is filled from your Google Sheet once API_URL is set.
+   These values are only the fallback if the sheet can't be reached.     */
+const P = {
+  first:"D Chethan", last:"Kumar", title:"Owner",
+  phone:"+91 90000 00000", whatsapp:"919000000000", email:"chethan@cedarhouse.in",
+  linkedin:"", place:"Marsur, Bangalore",
+  maps:"https://maps.google.com/?q=Cedar+House+Marsur+Karnataka",
+  house_tag:"Private luxury villas with pools, on a sprawling farm near Bangalore",
+  house_website:"https://cedarhouse.in", house_instagram:"", house_brochure:"",
+  house_listing:"https://www.airbnb.com/rooms/53963425",
+  pavilion_tag:"Weddings and celebrations across lawns, amphitheatre and pavilion",
+  pavilion_website:"https://cedarhouse.in", pavilion_instagram:"", pavilion_brochure:"",
+  pavilion_listing:"https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570"
+};
+const BRANDS = [
+  {key:"house", name:"Cedar House", logo:"__HOUSE__", listing:"Airbnb",
+   enquire:"Hi, I'd like to enquire about a stay at Cedar House.",
+   facts:[["Frangipani Villa","4 bedrooms"],["Bougainvillea Villa","2 bedrooms"]]},
+  {key:"pavilion", name:"Cedar Pavilion", logo:"__PAVILION__", listing:"WedMeGood",
+   enquire:"Hi, I'd like to enquire about an event at Cedar Pavilion.",
+   facts:[["Cedar Pavilion","600 floating"],["Mogra Lawns","600 floating"],["Amphitheatre","600 floating"],["Whole property","up to 1,200 guests"]]}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^(https?:|tel:|mailto:)/i.test(String(u || '')) ? String(u) : '';
+const ext = h => /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
+const full = () => (P.first + " " + P.last).trim();
+const tel = () => String(P.phone).replace(/\s/g,'');
+const wa = () => String(P.whatsapp).replace(/\D/g,'');
+
+const I = {
+  call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  wa:'<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2 2.5 4.3 4.6 4.8l1-1.2 1.8.8c-.2 1.2-1.2 1.8-2.4 1.6-3-.5-5.6-3-6-6.1-.1-1.2.5-2.2 1.6-2.4l.9 1.8z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  in:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/>',
+  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+};
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+const links = b => [
+  {k:"web", l:"Website",   h:P[b.key + "_website"]},
+  {k:"ig",  l:"Instagram", h:P[b.key + "_instagram"]},
+  {k:"doc", l:"Brochure",  h:P[b.key + "_brochure"]},
+  {k:"star",l:b.listing,   h:P[b.key + "_listing"]}
+].map(x => ({...x, h:safeUrl(x.h)})).filter(x => x.h);
+
+const render = () => {
+  document.title = full() + " · Cedar House & Cedar Pavilion";
+  $('name').textContent = full();
+  $('role').innerHTML = `${esc(P.title)} · <b>Cedar House</b> &amp; <b>Cedar Pavilion</b>`;
+  $('me').innerHTML = [
+    {k:'call', l:'Call', h:P.phone && 'tel:' + tel()},
+    {k:'wa', l:'WhatsApp', h:wa() && 'https://wa.me/' + wa()},
+    {k:'mail', l:'Email', h:P.email && 'mailto:' + P.email},
+    {k:'in', l:'LinkedIn', h:safeUrl(P.linkedin)}
+  ].filter(t => t.h).map(t => `<a class="tile" href="${esc(t.h)}"${ext(t.h)}>${svg(I[t.k])}${t.l}</a>`).join('');
+  $('me').style.gridTemplateColumns = `repeat(${$('me').children.length || 1},minmax(0,1fr))`;
+  $('brands').innerHTML = BRANDS.map(b => `
+    <section class="brand" id="${b.key}">
+      <img src="${b.logo}" alt="${esc(b.name)} logo">
+      <p class="tag">${esc(P[b.key + "_tag"])}</p>
+      <div class="acts">
+        <a class="act primary" href="https://wa.me/${esc(wa())}?text=${encodeURIComponent(b.enquire)}" target="_blank" rel="noopener">${svg(I.wa)}Enquire on WhatsApp</a>
+        ${links(b).map(l => `<a class="act" href="${esc(l.h)}"${ext(l.h)}>${svg(I[l.k])}${esc(l.l)}</a>`).join('')}
+      </div>
+      <ul class="facts">${b.facts.map(f => `<li><span>${esc(f[0])}</span><span>${esc(f[1])}</span></li>`).join('')}</ul>
+    </section>`).join('');
+  $('loc').href = safeUrl(P.maps) || '#';
+  $('loc').innerHTML = `${svg(I.pin)}<span><small>Location · tap for directions</small>${esc(P.place)}</span>`;
+  $('foot').textContent = "© " + new Date().getFullYear() + " Cedar House · Cedar Pavilion";
+};
+
+/* load: cached copy first (instant), then fresh from the sheet */
+const apply = p => { if (p && typeof p === 'object') Object.keys(P).forEach(k => { if (typeof p[k] === 'string') P[k] = p[k]; }); };
+try { apply(JSON.parse(localStorage.getItem('cedarProfile') || 'null')); } catch (e) {}
+render();
+if (API_URL) {
+  fetch(API_URL, {cache:'no-store'}).then(r => r.json()).then(d => {
+    if (!d || !d.ok) return;
+    apply(d.profile); render();
+    try { localStorage.setItem('cedarProfile', JSON.stringify(d.profile)); } catch (e) {}
+  }).catch(() => {});
+}
+
+let tt;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+
+/* vCard */
+const vEsc = s => String(s).replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
+const vcard = () => {
+  const last = P.last || '', first = P.last ? P.first : full();
+  const L = ['BEGIN:VCARD','VERSION:3.0',
+    `N:${vEsc(last)};${vEsc(first)};;;`, `FN:${vEsc(full())}`,
+    'ORG:Cedar House & Cedar Pavilion', `TITLE:${vEsc(P.title)}`];
+  if (P.phone) L.push(`TEL;TYPE=CELL,VOICE:${tel()}`);
+  if (P.email) L.push(`EMAIL;TYPE=INTERNET,WORK:${P.email}`);
+  if (safeUrl(P.linkedin)) L.push(`URL;TYPE=LinkedIn:${P.linkedin}`, `X-SOCIALPROFILE;TYPE=linkedin:${P.linkedin}`);
+  L.push(`ADR;TYPE=WORK:;;${vEsc(P.place)};;;;India`);
+  const notes = [];
+  BRANDS.forEach(b => links(b).forEach(l => {
+    if (l.k === 'doc') { notes.push(b.name + ' brochure: ' + l.h); return; }
+    L.push(`URL;TYPE=${(b.name + l.l).replace(/\W/g,'')}:${l.h}`);
+    if (l.k === 'ig') L.push(`X-SOCIALPROFILE;TYPE=instagram:${l.h}`);
+  }));
+  L.push('NOTE:' + vEsc(['Cedar House: private villas (Frangipani & Bougainvillea).', 'Cedar Pavilion: weddings & events up to 1,200 guests.'].concat(notes).join(' ')));
+  L.push('END:VCARD');
+  return L.join('\r\n');
+};
+$('save').addEventListener('click', () => {
+  const blob = new Blob([vcard()], {type:'text/vcard;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = full().replace(/\s+/g,'_') + '_Cedar.vcf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Contact downloaded — open it to save');
+});
+$('share').addEventListener('click', async () => {
+  try { await navigator.share({title: full() + ' · Cedar House & Cedar Pavilion', url: location.href}); }
+  catch (e) { if (e && e.name !== 'AbortError') $('copy').click(); }
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
+  catch (e) { toast(location.href); }
+});
+
+/* lead form */
+const form = $('leadForm');
+$('lf_interest').addEventListener('change', e => {
+  const ev = /Pavilion|Both/.test(e.target.value);
+  $('lf_guestsWrap').hidden = !ev;
+});
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(form).entries());
+  const msg = $('lf_msg');
+  if (!d.name.trim() || !(d.phone.trim() || d.email.trim())) { msg.className = 'lf-msg err'; msg.textContent = 'Please add your name and a phone number or email.'; return; }
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';
+  if (!API_URL) {   // no backend yet → hand off to WhatsApp
+    const text = `Hi, I'm ${d.name}. Interested in: ${d.interest || '-'}${d.date ? ', date ' + d.date : ''}${d.guests ? ', ' + d.guests + ' guests' : ''}. ${d.message || ''} Phone: ${d.phone || '-'} Email: ${d.email || '-'}`;
+    window.open('https://wa.me/' + wa() + '?text=' + encodeURIComponent(text), '_blank');
+    btn.disabled = false; btn.textContent = 'Send';
+    return;
+  }
+  try {
+    await fetch(API_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)});
+    form.hidden = true;
+    $('lf_done').hidden = false;
+    $('lf_doneName').textContent = d.name.split(' ')[0];
+  } catch (err) {
+    msg.className = 'lf-msg err'; msg.textContent = 'Couldn\'t send — please check your connection, or tap WhatsApp above.';
+    btn.disabled = false; btn.textContent = 'Send';
+  }
+});
+}
+</script>
+</body>
+</html>
