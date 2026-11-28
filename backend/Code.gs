@@ -304,7 +304,7 @@ function notify_(l) {
     'Message: ' + strip(l.message),
     '',
     wa ? 'Reply on WhatsApp: ' + wa : '',
-    'Save to Google Contacts / all leads: ' + ScriptApp.getService().getUrl() + '?admin=1&tab=leads',
+    'Save to Google Contacts / all leads: https://card.cedarhouse.in/admin/?tab=leads',
     'Sheet: ' + SpreadsheetApp.getActive().getUrl()
   ].join('\n');
   MailApp.sendEmail({ to: to, subject: 'New lead: ' + strip(l.name) + (l.interest ? ' · ' + strip(l.interest) : ''), body: body,
