@@ -81,6 +81,32 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 24px cal
 .lf-msg{min-height:20px;margin:10px 0 0;font-size:14px}.lf-msg.err{color:#ffb4a8}
 .lf-done{padding:16px 0 4px}.lf-done b{font:400 22px "Playfair Display",serif;color:var(--gold)}.lf-done p{margin:6px 0 0;color:#e9e3d6}
 [hidden]{display:none!important}
+/* ===== Themes (chosen in admin: classic | noir | champagne) ===== */
+html[data-skin=noir]{--bg:#0E0D0B;--card:#0E0D0B;--ink:#F4EFE4;--muted:#C9BFA8;--gold:#D4AF37;--gold-d:#D4AF37;--line:#3A3427;color-scheme:dark}
+html[data-skin=noir] .wrap{box-shadow:none;border-top:3px solid var(--gold)}
+html[data-skin=noir] h1{color:#F7F1E3}
+html[data-skin=noir] .save,html[data-skin=noir] .act.primary{background:var(--gold);color:#14110A;box-shadow:none}
+html[data-skin=noir] .save svg,html[data-skin=noir] .act.primary svg{color:#14110A}
+html[data-skin=noir] .sub button{background:transparent;border-color:#4A4231}
+html[data-skin=noir] .tile{background:#16140F}
+html[data-skin=noir] .tile svg{color:var(--gold)}
+html[data-skin=noir] .brand{background:#15130E}
+html[data-skin=noir] .act{background:#1E1B14;border:1px solid #2E291F}
+html[data-skin=noir] .facts{border-top-color:#2E291F}
+html[data-skin=noir] .facts li span:last-child{color:#B9A77E}
+html[data-skin=noir] .lead{background:#1A170F;border:1px solid var(--gold)}
+html[data-skin=noir] .lead h2{color:var(--gold)}
+html[data-skin=noir] .lead input,html[data-skin=noir] .lead textarea,html[data-skin=noir] .ms-btn,html[data-skin=noir] .ms-panel{background:#0E0D0B!important;border-color:#3A3427!important}
+html[data-skin=champagne]{--bg:#EFE4CB;--card:#F5EDDA;--ink:#1A160E;--muted:#5E5544;--gold:#C9A227;--gold-d:#7A5F12;--line:#DCCB9F}
+html[data-skin=champagne] .wrap{border-top:3px solid var(--gold)}
+html[data-skin=champagne] .save,html[data-skin=champagne] .act.primary{background:var(--gold);color:#14110A}
+html[data-skin=champagne] .save svg,html[data-skin=champagne] .act.primary svg{color:#14110A}
+html[data-skin=champagne] .sub button{background:transparent;border-color:#CDBB8E}
+html[data-skin=champagne] .tile,html[data-skin=champagne] .brand{background:#FFFBF2}
+html[data-skin=champagne] .act{background:#F3E9D2}
+html[data-skin=champagne] .facts li span:last-child{color:#6E5A2E}
+html[data-skin=champagne] .lead{background:#14110A;border:1px solid var(--gold)}
+html[data-skin=champagne] .lead h2{color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;overflow-wrap:anywhere}
 .toast.on{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -160,13 +186,14 @@ const P = {
   house_listing:"https://www.airbnb.com/rooms/53963425",
   pavilion_tag:"Weddings and celebrations across lawns, amphitheatre and pavilion",
   pavilion_website:"https://cedarhouse.in", pavilion_instagram:"", pavilion_brochure:"",
-  pavilion_listing:"https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570"
+  pavilion_listing:"https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570",
+  theme:"classic"
 };
 const BRANDS = [
-  {key:"house", name:"Cedar House", logo:"__HOUSE__", listing:"Airbnb",
+  {key:"house", name:"Cedar House", logo:"__HOUSE__", logoGold:"__HOUSEGOLD__", listing:"Airbnb",
    enquire:"Hi, I'd like to enquire about a stay at Cedar House.",
    facts:[["Frangipani Villa","4 bedrooms"],["Bougainvillea Villa","2 bedrooms"]]},
-  {key:"pavilion", name:"Cedar Pavilion", logo:"__PAVILION__", listing:"WedMeGood",
+  {key:"pavilion", name:"Cedar Pavilion", logo:"__PAVILION__", logoGold:"__PAVILIONGOLD__", listing:"WedMeGood",
    enquire:"Hi, I'd like to enquire about an event at Cedar Pavilion.",
    facts:[["Cedar Pavilion","600 floating"],["Mogra Lawns","600 floating"],["Amphitheatre","600 floating"],["Whole property","up to 1,200 guests"]]}
 ];
@@ -199,7 +226,11 @@ const links = b => [
   {k:"star",l:b.listing,   h:P[b.key + "_listing"]}
 ].map(x => ({...x, h:safeUrl(x.h)})).filter(x => x.h);
 
+const SKINS = {classic:'#ffffff', noir:'#0E0D0B', champagne:'#F5EDDA'};
 const render = () => {
+  const skin = SKINS[P.theme] ? P.theme : 'classic';
+  document.documentElement.dataset.skin = skin;
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = SKINS[skin];
   document.title = full() + " · Cedar House & Cedar Pavilion";
   $('name').textContent = full();
   $('role').innerHTML = `${esc(P.title)} · <b>Cedar House</b> &amp; <b>Cedar Pavilion</b>`;
@@ -212,7 +243,7 @@ const render = () => {
   $('me').style.gridTemplateColumns = `repeat(${$('me').children.length || 1},minmax(0,1fr))`;
   $('brands').innerHTML = BRANDS.map(b => `
     <section class="brand" id="${b.key}">
-      <img src="${b.logo}" alt="${esc(b.name)} logo">
+      <img src="${P.theme === 'noir' ? b.logoGold : b.logo}" alt="${esc(b.name)} logo">
       <p class="tag">${esc(P[b.key + "_tag"])}</p>
       <div class="acts">
         <a class="act primary" href="https://wa.me/${esc(wa())}?text=${encodeURIComponent(b.enquire)}" target="_blank" rel="noopener">${svg(I.wa)}Enquire on WhatsApp</a>
