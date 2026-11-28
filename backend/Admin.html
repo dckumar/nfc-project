@@ -95,16 +95,16 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
 {
   let PIN = '';
   const $ = id => document.getElementById(id);
-  const GROUPS = [['Numbers shown on card', k => /^show_/.test(k)], ['Card theme', k => k === 'theme'], ['You', k => k !== 'theme' && !/^show_/.test(k) && !/^(house|pavilion)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)]];
+  const GROUPS = [['Numbers shown on card', k => /^show_/.test(k)], ['Card theme', k => k === 'theme'], ['You', k => k !== 'theme' && !/^show_/.test(k) && !/^(house|pavilion|bni)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)], ['BNI (shows only with the BNI Red theme)', k => /^bni_/.test(k)]];
 
   // Resize a photo to max 1600px JPEG before upload (keeps uploads fast on mobile data)
-  const shrink = file => new Promise((ok, no) => {
+  const shrink = (file, mime = 'image/jpeg', max = 1600) => new Promise((ok, no) => {
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
-      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const s = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      ok(c.toDataURL(mime, 0.82).split(',')[1]);
     };
     img.onerror = () => no(new Error('Could not read ' + file.name));
     img.src = url;
@@ -114,7 +114,46 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     const wrap = document.createElement('div');
     const lab = document.createElement('label');
     lab.htmlFor = 'f_' + r[0];
-    lab.textContent = r[1].replace(/^Cedar (House|Pavilion) · /, '').replace(/^\w/, c => c.toUpperCase());
+    lab.textContent = r[1].replace(/^(Cedar (House|Pavilion)|BNI) · /, '').replace(/^\w/, c => c.toUpperCase());
+    if (r[0] === 'bni_logo' || r[0] === 'bni_chapter_logo') {
+      let url = String(r[2] || '');
+      const box = document.createElement('div'); box.className = 'pgrid';
+      const hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = r[0];
+      const note = document.createElement('p'); note.className = 'msg';
+      const draw = () => {
+        hidden.value = url; box.innerHTML = '';
+        if (url) {
+          const cell = document.createElement('div'); cell.className = 'pcell';
+          const img = document.createElement('img'); img.src = url; img.alt = lab.textContent;
+          const x = document.createElement('button'); x.type = 'button'; x.className = 'px'; x.setAttribute('aria-label', 'Remove ' + lab.textContent); x.textContent = '×';
+          x.addEventListener('click', () => {
+            url = ''; draw(); note.className = 'msg'; note.textContent = 'Removing…';
+            google.script.run.withSuccessHandler(() => { note.className = 'msg ok'; note.textContent = 'Removed ✓'; })
+              .withFailureHandler(err => { note.className = 'msg err'; note.textContent = err.message; })
+              .adminSave(PIN, { [r[0]]: '' });
+          });
+          cell.append(img, x); box.append(cell);
+        }
+        const add = document.createElement('label'); add.className = 'padd';
+        add.textContent = url ? 'Replace logo' : '+ Upload logo';
+        const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+        fi.addEventListener('change', async () => {
+          const f = fi.files[0]; if (!f) return;
+          note.className = 'msg'; note.textContent = 'Uploading…';
+          try {
+            const b64 = await shrink(f, 'image/png', 800);
+            const list = await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)
+              .adminUploadPhoto(PIN, r[0], b64, 'image/png', f.name));
+            url = list[0]; draw();
+            note.className = 'msg ok'; note.textContent = 'Logo saved ✓';
+          } catch (err) { note.className = 'msg err'; note.textContent = String(err.message || err).replace(/^Exception: /, ''); }
+        });
+        add.append(fi); box.append(add);
+      };
+      draw();
+      wrap.append(lab, box, note, hidden);
+      return wrap;
+    }
     if (/_photos$/.test(r[0])) {
       const brand = r[0].replace('_photos', '');
       lab.textContent = 'Photos';
@@ -182,18 +221,18 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
       lab.textContent = 'Theme';
       const sel = document.createElement('select');
       sel.id = 'f_theme'; sel.name = 'theme';
-      [['classic', 'Classic (white & black)'], ['noir', 'Noir Gold (black & gold)'], ['champagne', 'Champagne Gold (cream & gold)']].forEach(([v, l]) => {
+      [['classic', 'Classic (white & black)'], ['noir', 'Noir Gold (black & gold)'], ['champagne', 'Champagne Gold (cream & gold)'], ['bni', 'BNI Red (white & red, shows BNI logos)']].forEach(([v, l]) => {
         const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o);
       });
-      sel.value = ['classic', 'noir', 'champagne'].includes(r[2]) ? r[2] : 'classic';
+      sel.value = ['classic', 'noir', 'champagne', 'bni'].includes(r[2]) ? r[2] : 'classic';
       const sw = document.createElement('div'); sw.className = 'swatches';
-      [['classic', '#ffffff', '#111111'], ['noir', '#0E0D0B', '#D4AF37'], ['champagne', '#F5EDDA', '#C9A227']].forEach(([v, bg, fg]) => {
+      [['classic', '#ffffff', '#111111'], ['noir', '#0E0D0B', '#D4AF37'], ['champagne', '#F5EDDA', '#C9A227'], ['bni', '#ffffff', '#CF2030']].forEach(([v, bg, fg]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.setAttribute('aria-label', v);
         b.style.background = 'linear-gradient(135deg,' + bg + ' 50%,' + fg + ' 50%)';
         b.addEventListener('click', () => { sel.value = v; mark(); });
         sw.append(b);
       });
-      const mark = () => [...sw.children].forEach((b, i) => b.classList.toggle('on', ['classic', 'noir', 'champagne'][i] === sel.value));
+      const mark = () => [...sw.children].forEach((b, i) => b.classList.toggle('on', ['classic', 'noir', 'champagne', 'bni'][i] === sel.value));
       sel.addEventListener('change', mark); mark();
       wrap.append(lab, sw, sel);
       return wrap;

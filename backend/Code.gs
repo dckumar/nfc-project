@@ -35,16 +35,19 @@ const FIELDS = [
   ['pavilion_instagram', 'Cedar Pavilion · Instagram link',    ''],
   ['pavilion_brochure',  'Cedar Pavilion · brochure link (PDF/Drive)', ''],
   ['pavilion_listing',   'Cedar Pavilion · WedMeGood link',    'https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570'],
-  ['theme',              'Card theme (classic, noir, champagne)', 'classic'],
+  ['theme',              'Card theme (classic, noir, champagne, bni)', 'classic'],
   ['house_phone',        'Cedar House · phone (calls & WhatsApp)', ''],
   ['pavilion_phone',     'Cedar Pavilion · phone (calls & WhatsApp)', ''],
   ['house_photos',       'Cedar House · photos', ''],
   ['pavilion_photos',    'Cedar Pavilion · photos', ''],
+  ['bni_chapter',        'BNI · chapter name', 'BNI IKON'],
+  ['bni_logo',           'BNI · Proud BNI Member logo', ''],
+  ['bni_chapter_logo',   'BNI · chapter logo', ''],
   ['show_phone',         'Show my personal number', 'yes'],
   ['show_house_phone',   'Show Cedar House number', 'yes'],
   ['show_pavilion_phone','Show Cedar Pavilion number', 'yes']
 ];
-const THEMES = ['classic', 'noir', 'champagne'];
+const THEMES = ['classic', 'noir', 'champagne', 'bni'];
 const URL_KEYS = /(^linkedin$|^maps$|_website$|_instagram$|_brochure$|_listing$)/;
 const LEAD_HEADERS = ['Received', 'Name', 'Phone', 'Email', 'Interested in', 'Date', 'Guests', 'Message', 'Status'];
 
@@ -192,7 +195,8 @@ function adminSaveContact(pin, row, data) {
  */
 function adminUploadPhoto(pin, brand, base64, mime, name) {
   checkPin_(pin);
-  if (['house', 'pavilion'].indexOf(brand) < 0) throw new Error('Unknown section');
+  const single = ['bni_logo', 'bni_chapter_logo'].indexOf(brand) >= 0;   // one image, replaces the old one
+  if (!single && ['house', 'pavilion'].indexOf(brand) < 0) throw new Error('Unknown section');
   if (!/^image\/(jpeg|png|webp)$/.test(String(mime))) throw new Error('Only JPG, PNG or WebP photos');
   const bytes = Utilities.base64Decode(String(base64));
   if (bytes.length > 8 * 1024 * 1024) throw new Error('Photo too large (max 8 MB)');
@@ -204,8 +208,9 @@ function adminUploadPhoto(pin, brand, base64, mime, name) {
   ensureProfileRows_();
   const sh = profileSheet_();
   const keys = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => r[0]);
-  const row = keys.indexOf(brand + '_photos') + 2;
+  const row = keys.indexOf(single ? brand : brand + '_photos') + 2;
   const cell = sh.getRange(row, 3);
+  if (single) { cell.setNumberFormat('@').setValue(url); return [url]; }
   const list = String(cell.getDisplayValue() || '').split(/\s+/).filter(Boolean);
   if (list.length >= 12) throw new Error('Up to 12 photos per section');
   list.push(url);
@@ -249,6 +254,8 @@ function getProfile_() {
   if (out.show_phone === 'no') { out.phone = ''; out.whatsapp = ''; }
   if (out.show_house_phone === 'no') out.house_phone = '';
   if (out.show_pavilion_phone === 'no') out.pavilion_phone = '';
+  // BNI chapter details only travel with the BNI theme.
+  if (out.theme !== 'bni') { out.bni_chapter = ''; out.bni_logo = ''; out.bni_chapter_logo = ''; }
   return out;
 }
 
