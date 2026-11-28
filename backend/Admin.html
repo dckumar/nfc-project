@@ -33,7 +33,16 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
 .lead .acts a{flex:1;text-align:center;padding:10px;border-radius:10px;background:#f7f5f0;color:#111;text-decoration:none;font-weight:600;font-size:14px;min-width:90px}
 .empty{color:#6b6660;text-align:center;padding:30px 0}
 .save-c{width:100%;margin-top:8px;min-height:44px;font-size:15px;background:#111;color:#fff}
-.save-c:disabled{background:#eef6ef;color:#1f7a3f;cursor:default}
+.cpanel{margin-top:10px;padding:14px;border-radius:12px;background:#faf7f0;border:1.5px solid #ece7dc}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fbtn{min-height:38px;padding:0 12px;font-size:14px;background:#fff;color:#111;border:1.5px solid #e0d9ca}
+.chooser{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:8px 12px;border-radius:999px;background:#fff;border:1.5px solid #e0d9ca;font-weight:400!important;font-size:14px!important;cursor:pointer}
+.chip input{width:18px;height:18px;min-height:0;padding:0;accent-color:#a8860a}
+.cform label{margin-top:10px}
+.crow{display:flex;gap:10px;margin-top:12px}.crow button{flex:1}
+.save-c:disabled{opacity:.6}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -135,6 +144,93 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
   $('tProfile').addEventListener('click', () => tab('p'));
   $('tLeads').addEventListener('click', () => tab('l'));
 
+
+  /* ---------- Save to Google Contacts: editable fields ---------- */
+  const CFIELDS = [
+    { k: 'givenName',  l: 'First name', on: true },
+    { k: 'familyName', l: 'Last name',  on: true },
+    { k: 'phone',      l: 'Phone',      on: true, type: 'tel' },
+    { k: 'email',      l: 'Email',      on: true, type: 'email' },
+    { k: 'company',    l: 'Company',    on: false },
+    { k: 'jobTitle',   l: 'Job title',  on: false },
+    { k: 'website',    l: 'Website',    on: false, type: 'url' },
+    { k: 'address',    l: 'Address',    on: false },
+    { k: 'birthday',   l: 'Birthday',   on: false, type: 'date' },
+    { k: 'notes',      l: 'Notes',      on: true, area: true },
+    { k: 'label',      l: 'Label',      on: true }
+  ];
+  const loadPicks = () => { try { const p = JSON.parse(localStorage.getItem('cedarContactFields') || 'null'); if (Array.isArray(p)) return p; } catch (e) {} return CFIELDS.filter(f => f.on).map(f => f.k); };
+  const savePicks = p => { try { localStorage.setItem('cedarContactFields', JSON.stringify(p)); } catch (e) {} };
+
+  const contactPanel = (L, onSaved) => {
+    const parts = String(L.name).trim().split(/\s+/);
+    const digits = String(L.phone).replace(/\D/g, '');
+    const pre = {
+      givenName: parts.length > 1 ? parts.slice(0, -1).join(' ') : (parts[0] || ''),
+      familyName: parts.length > 1 ? parts[parts.length - 1] : '',
+      phone: digits.length === 10 ? '+91 ' + digits : String(L.phone),
+      email: L.email, company: '', jobTitle: '', website: '', address: '', birthday: '',
+      notes: ['Lead from NFC card', L.interest && 'Interested in: ' + L.interest, L.date && 'Date: ' + L.date,
+              L.guests && 'Guests: ' + L.guests, L.message && 'Message: ' + L.message, 'Received: ' + L.when].filter(Boolean).join('\n'),
+      label: 'Cedar Leads'
+    };
+    let picks = loadPicks();
+    const wrap = document.createElement('div'); wrap.className = 'cpanel';
+
+    const head = document.createElement('div'); head.className = 'chead';
+    const t = document.createElement('b'); t.textContent = 'New Google contact';
+    const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'fbtn'; fb.textContent = 'Choose fields';
+    head.append(t, fb);
+
+    const chooser = document.createElement('div'); chooser.className = 'chooser'; chooser.hidden = true;
+    CFIELDS.forEach(f => {
+      const lab = document.createElement('label'); lab.className = 'chip';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = picks.includes(f.k);
+      cb.addEventListener('change', () => {
+        picks = CFIELDS.map(x => x.k).filter(k => k === f.k ? cb.checked : picks.includes(k));
+        savePicks(picks); draw();
+      });
+      const s = document.createElement('span'); s.textContent = f.l;
+      lab.append(cb, s); chooser.append(lab);
+    });
+    fb.addEventListener('click', () => { chooser.hidden = !chooser.hidden; fb.textContent = chooser.hidden ? 'Choose fields' : 'Done choosing'; });
+
+    const form = document.createElement('form'); form.className = 'cform';
+    const vals = Object.assign({}, pre);
+    const draw = () => {
+      form.innerHTML = '';
+      CFIELDS.filter(f => picks.includes(f.k)).forEach(f => {
+        const lab = document.createElement('label'); lab.textContent = f.l; lab.htmlFor = 'c' + L.row + f.k;
+        const inp = document.createElement(f.area ? 'textarea' : 'input');
+        inp.id = 'c' + L.row + f.k; inp.value = vals[f.k] || '';
+        if (f.type) inp.type = f.type;
+        if (f.area) inp.rows = 4;
+        inp.addEventListener('input', () => { vals[f.k] = inp.value; });
+        form.append(lab, inp);
+      });
+      const msg = document.createElement('p'); msg.className = 'msg';
+      const row = document.createElement('div'); row.className = 'crow';
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'ghost'; cancel.textContent = 'Cancel';
+      const ok = document.createElement('button'); ok.type = 'submit'; ok.textContent = 'Save contact';
+      cancel.addEventListener('click', () => { wrap.remove(); onSaved && onSaved.cancel && onSaved.cancel(); wrap.dispatchEvent(new Event('closed')); });
+      row.append(cancel, ok);
+      form.append(msg, row);
+      form.onsubmit = e => {
+        e.preventDefault();
+        const data = {}; picks.forEach(k => data[k] = vals[k] || '');
+        if (!data.givenName && !data.familyName && !data.phone && !data.email) { msg.className = 'msg err'; msg.textContent = 'Add at least a name, phone or email.'; return; }
+        ok.disabled = true; ok.textContent = 'Saving…'; msg.className = 'msg'; msg.textContent = '';
+        google.script.run
+          .withSuccessHandler(() => { wrap.innerHTML = ''; const p = document.createElement('p'); p.className = 'msg ok'; p.textContent = '✓ Saved to Google Contacts'; wrap.append(p); setTimeout(() => { wrap.remove(); onSaved(); }, 1500); })
+          .withFailureHandler(err => { ok.disabled = false; ok.textContent = 'Save contact'; msg.className = 'msg err'; msg.textContent = err.message.replace(/^Exception: /, ''); })
+          .adminSaveContact(PIN, L.row, data);
+      };
+    };
+    draw();
+    wrap.append(head, chooser, form);
+    return wrap;
+  };
+
   const loadLeads = () => {
     const box = $('leads'); box.innerHTML = '<p class="empty">Loading…</p>';
     google.script.run
@@ -156,15 +252,15 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
           if (email) add('Email', 'mailto:' + email);
           const sv = document.createElement('button');
           sv.type = 'button'; sv.className = 'save-c';
-          const done = status === 'In Contacts';
-          sv.textContent = done ? '✓ In Google Contacts' : 'Save to Google Contacts';
-          sv.disabled = done;
+          const label = () => sv.textContent = (el.dataset.saved === '1' || status === 'In Contacts') ? '✓ In Contacts · add again' : 'Save to Google Contacts';
+          label();
+          let panel = null;
           sv.addEventListener('click', () => {
-            sv.disabled = true; sv.textContent = 'Saving…';
-            google.script.run
-              .withSuccessHandler(res => { sv.textContent = res.status === 'exists' ? '✓ Already in Contacts' : '✓ Saved to Contacts'; })
-              .withFailureHandler(err => { sv.disabled = false; sv.textContent = 'Retry: ' + err.message.replace(/^Exception: /, ''); })
-              .adminSaveContact(PIN, row);
+            if (panel) { panel.remove(); panel = null; label(); return; }
+            panel = contactPanel({ name, phone, email, interest, date, guests, message, when, row }, () => { el.dataset.saved = '1'; panel = null; label(); });
+            panel.addEventListener('closed', () => { panel = null; label(); });
+            sv.textContent = 'Close';
+            sv.after(panel);
           });
           el.append(acts, sv);
           box.append(el);

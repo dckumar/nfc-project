@@ -139,42 +139,37 @@ function adminLeads(pin) {
 }
 
 /**
- * Saves a lead (by sheet row) to Google Contacts in the "Cedar Leads" group.
- * Needs the People API advanced service (Services → People API).
- * Returns { status: 'created' | 'exists', name }.
+ * Saves a lead to Google Contacts using the fields the owner filled in on the admin page.
+ * Always creates a new contact (re-adding after a delete works). Needs the People API service.
+ * data: { givenName, familyName, phone, email, company, jobTitle, website, address, birthday, notes, label }
  */
-function adminSaveContact(pin, row) {
+function adminSaveContact(pin, row, data) {
   checkPin_(pin);
   row = Number(row);
   const sh = SpreadsheetApp.getActive().getSheetByName('Leads');
   if (!sh || !(row >= 2) || row > sh.getLastRow()) throw new Error('Lead not found');
-  const [when, name, phone, email, interest, date, guests, message] =
-    sh.getRange(row, 1, 1, LEAD_HEADERS.length).getDisplayValues()[0];
-  const statusCell = sh.getRange(row, LEAD_HEADERS.indexOf('Status') + 1);
-
-  const digits = String(phone).replace(/\D/g, '');
-  const e164 = digits.length === 10 ? '+91' + digits : (digits ? '+' + digits : '');
-
-  // Already in contacts? (search by phone, then email)
-  const existing = findContact_(digits.slice(-10)) || (email && findContact_(email));
-  if (existing) {
-    statusCell.setValue('In Contacts');
-    return { status: 'exists', name: name };
+  data = data || {};
+  const v = (k, max) => String(data[k] == null ? '' : data[k]).trim().slice(0, max || 200);
+  const contact = {};
+  const given = v('givenName', 100), family = v('familyName', 100);
+  if (given || family) contact.names = [{ givenName: given, familyName: family }];
+  const phone = v('phone', 40);
+  if (phone) {
+    const d = phone.replace(/\D/g, '');
+    contact.phoneNumbers = [{ value: phone.startsWith('+') ? phone : (d.length === 10 ? '+91' + d : phone), type: 'mobile' }];
   }
-
-  const note = ['Lead from NFC card', interest && 'Interested in: ' + interest, date && 'Date: ' + date,
-    guests && 'Guests: ' + guests, message && 'Message: ' + message, 'Received: ' + when].filter(Boolean).join('\n');
-  const parts = String(name).trim().split(/\s+/);
-  const contact = {
-    names: [{ givenName: parts.length > 1 ? parts.slice(0, -1).join(' ') : parts[0], familyName: parts.length > 1 ? parts[parts.length - 1] : '' }],
-    biographies: [{ value: note, contentType: 'TEXT_PLAIN' }],
-    memberships: [{ contactGroupMembership: { contactGroupResourceName: leadsGroup_() } }]
-  };
-  if (e164) contact.phoneNumbers = [{ value: e164, type: 'mobile' }];
-  if (email) contact.emailAddresses = [{ value: email, type: 'home' }];
-  People.People.createContact(contact);
-  statusCell.setValue('In Contacts');
-  return { status: 'created', name: name };
+  if (v('email', 120)) contact.emailAddresses = [{ value: v('email', 120), type: 'home' }];
+  if (v('company') || v('jobTitle')) contact.organizations = [{ name: v('company'), title: v('jobTitle') }];
+  if (v('website', 300)) contact.urls = [{ value: v('website', 300) }];
+  if (v('address', 300)) contact.addresses = [{ formattedValue: v('address', 300), streetAddress: v('address', 300), type: 'home' }];
+  const bd = v('birthday', 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (bd) contact.birthdays = [{ date: { year: +bd[1], month: +bd[2], day: +bd[3] } }];
+  if (v('notes', 2000)) contact.biographies = [{ value: v('notes', 2000), contentType: 'TEXT_PLAIN' }];
+  if (v('label', 60)) contact.memberships = [{ contactGroupMembership: { contactGroupResourceName: contactGroup_(v('label', 60)) } }];
+  if (!contact.names && !contact.phoneNumbers && !contact.emailAddresses) throw new Error('Add at least a name, phone or email');
+  const created = People.People.createContact(contact);
+  sh.getRange(row, LEAD_HEADERS.indexOf('Status') + 1).setValue('In Contacts');
+  return { status: 'created', resourceName: created.resourceName };
 }
 
 /** Run once from the editor to grant Contacts permission. */
@@ -183,21 +178,13 @@ function authorizeContacts() {
   return 'Contacts access OK';
 }
 
-function leadsGroup_() {
-  const NAME = 'Cedar Leads';
-  const res = People.ContactGroups.list({ pageSize: 200 });
-  const g = (res.contactGroups || []).find(x => x.name === NAME);
-  if (g) return g.resourceName;
-  return People.ContactGroups.create({ contactGroup: { name: NAME } }).resourceName;
-}
+function leadsGroup_() { return contactGroup_('Cedar Leads'); }
 
-function findContact_(q) {
-  if (!q) return null;
-  try {
-    People.People.searchContacts({ query: '', readMask: 'names' });   // warm-up, required by the API
-    const r = People.People.searchContacts({ query: String(q), readMask: 'names,phoneNumbers,emailAddresses' });
-    return (r.results || []).length ? r.results[0].person : null;
-  } catch (e) { return null; }
+function contactGroup_(name) {
+  const res = People.ContactGroups.list({ pageSize: 1000 });
+  const g = (res.contactGroups || []).find(x => (x.formattedName || x.name) === name);
+  if (g) return g.resourceName;
+  return People.ContactGroups.create({ contactGroup: { name: name } }).resourceName;
 }
 
 /* ---------- helpers ---------- */
