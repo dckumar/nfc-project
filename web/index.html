@@ -26,7 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Josefin Sans
 .flour{display:block;width:240px;max-width:70%;height:auto;margin:10px auto 14px}
 h1{font:400 38px/1.05 "Playfair Display",serif;margin:0;letter-spacing:.01em}
 .role{margin:10px 0 0;font-size:15px;color:var(--muted)}
-.role b{color:var(--ink);font-weight:600}
+.role{font-size:16px;letter-spacing:.02em}
+.role .co{display:block;margin-top:2px;color:var(--ink);font-weight:600;font-size:17px}
 .save{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 24px 10px;width:calc(100% - 48px);min-height:56px;border:0;border-radius:14px;background:#111;color:#fff;font:600 17px "Josefin Sans",sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .15s}
 .save svg{width:22px;height:22px;color:var(--gold)}
 .save:active{transform:scale(.98)}
@@ -204,7 +205,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxtkrig-oq9lGxBpi-PBQXd
    Everything below is filled from your Google Sheet once API_URL is set.
    These values are only the fallback if the sheet can't be reached.     */
 const P = {
-  first:"D Chethan", last:"Kumar", title:"Owner",
+  first:"D Chethan", last:"Kumar", title:"Chairman", company:"Cedar Group",
   phone:"+91 90000 00000", whatsapp:"919000000000", email:"chethan@cedarhouse.in",
   linkedin:"", place:"Marsur, Bangalore",
   maps:"https://maps.google.com/?q=Cedar+House+Marsur+Karnataka",
@@ -277,7 +278,7 @@ const render = () => {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = SKINS[skin];
   document.title = full() + " · Cedar House & Cedar Pavilion";
   $('name').textContent = full();
-  $('role').innerHTML = `${esc(P.title)} · <b>Cedar House</b> &amp; <b>Cedar Pavilion</b>`;
+  $('role').innerHTML = `${esc(P.title)}${P.company ? `<span class="co">${esc(P.company)}</span>` : ''}`;
   $('me').innerHTML = [
     {k:'call', l:'Call', h:P.phone && 'tel:' + tel()},
     {k:'wa', l:'WhatsApp', h:wa() && 'https://wa.me/' + wa()},
@@ -322,7 +323,7 @@ const vcard = () => {
   const last = P.last || '', first = P.last ? P.first : full();
   const L = ['BEGIN:VCARD','VERSION:3.0',
     `N:${vEsc(last)};${vEsc(first)};;;`, `FN:${vEsc(full())}`,
-    'ORG:Cedar House & Cedar Pavilion', `TITLE:${vEsc(P.title)}`];
+    `ORG:${vEsc(P.company || 'Cedar House & Cedar Pavilion')}`, `TITLE:${vEsc(P.title)}`];
   if (P.phone) L.push(`TEL;TYPE=CELL,VOICE:${tel()}`);
   BRANDS.forEach((b, i) => { if (brandPhone(b)) L.push(`item${i + 1}.TEL:+${digits10(brandPhone(b))}`, `item${i + 1}.X-ABLabel:${vEsc(b.name)}`); });
   if (P.email) L.push(`EMAIL;TYPE=INTERNET,WORK:${P.email}`);
