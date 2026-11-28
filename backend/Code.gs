@@ -79,7 +79,9 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.admin) {
     return HtmlService.createHtmlOutputFromFile('Admin')
       .setTitle('Cedar card · Admin')
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      // lets card.cedarhouse.in/admin (the installable admin app) show this page full-screen
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   return json_({ ok: true, profile: getProfile_() });
 }
