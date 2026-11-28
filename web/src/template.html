@@ -107,6 +107,10 @@ html[data-skin=champagne] .act{background:#F3E9D2}
 html[data-skin=champagne] .facts li span:last-child{color:#6E5A2E}
 html[data-skin=champagne] .lead{background:#14110A;border:1px solid var(--gold)}
 html[data-skin=champagne] .lead h2{color:var(--gold)}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px 16px;padding:0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 86%;width:86%;height:230px;object-fit:cover;border-radius:14px;scroll-snap-align:center;background:var(--line)}
+.gal.one img{flex-basis:100%;width:100%}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;overflow-wrap:anywhere}
 .toast.on{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -188,7 +192,8 @@ const P = {
   pavilion_website:"https://cedarhouse.in", pavilion_instagram:"", pavilion_brochure:"",
   pavilion_listing:"https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570",
   theme:"classic",
-  house_phone:"", pavilion_phone:""
+  house_phone:"", pavilion_phone:"",
+  house_photos:"", pavilion_photos:""
 };
 const BRANDS = [
   {key:"house", name:"Cedar House", logo:"__HOUSE__", logoGold:"__HOUSEGOLD__", listing:"Airbnb",
@@ -196,7 +201,7 @@ const BRANDS = [
    facts:[["Frangipani Villa","4 bedrooms"],["Bougainvillea Villa","2 bedrooms"]]},
   {key:"pavilion", name:"Cedar Pavilion", logo:"__PAVILION__", logoGold:"__PAVILIONGOLD__", listing:"WedMeGood",
    enquire:"Hi, I'd like to enquire about an event at Cedar Pavilion.",
-   facts:[["Cedar Pavilion","600 floating"],["Mogra Lawns","600 floating"],["Amphitheatre","600 floating"],["Whole property","up to 1,200 guests"]]}
+   facts:[]}
 ];
 
 const $ = id => document.getElementById(id);
@@ -207,6 +212,7 @@ const full = () => (P.first + " " + P.last).trim();
 const tel = () => String(P.phone).replace(/\s/g,'');
 const wa = () => String(P.whatsapp).replace(/\D/g,'');
 const digits10 = n => { const d = String(n || '').replace(/\D/g,''); return d.length === 10 ? '91' + d : d; };
+const photos = b => String(P[b.key + "_photos"] || '').split(/\s+/).filter(u => /^https:\/\//.test(u)).slice(0, 12);
 const brandPhone = b => String(P[b.key + "_phone"] || '').trim();
 const brandWa = b => digits10(brandPhone(b)) || wa();
 
@@ -250,11 +256,12 @@ const render = () => {
     <section class="brand" id="${b.key}">
       <img src="${P.theme === 'noir' ? b.logoGold : b.logo}" alt="${esc(b.name)} logo">
       <p class="tag">${esc(P[b.key + "_tag"])}</p>
+      ${photos(b).length ? `<div class="gal${photos(b).length === 1 ? ' one' : ''}" role="region" aria-label="${esc(b.name)} photos">${photos(b).map((u, i) => `<img src="${esc(u)}" alt="${esc(b.name)} photo ${i + 1}" loading="lazy">`).join('')}</div>` : ''}
       <div class="acts">
         ${brandWa(b) ? `<a class="act primary" href="https://wa.me/${esc(brandWa(b))}?text=${encodeURIComponent(b.enquire)}" target="_blank" rel="noopener">${svg(I.wa)}Enquire on WhatsApp</a>` : ''}
         ${links(b).map(l => `<a class="act" href="${esc(l.h)}"${ext(l.h)}>${svg(I[l.k])}${esc(l.l)}</a>`).join('')}
       </div>
-      <ul class="facts">${b.facts.map(f => `<li><span>${esc(f[0])}</span><span>${esc(f[1])}</span></li>`).join('')}</ul>
+      ${b.facts.length ? `<ul class="facts">${b.facts.map(f => `<li><span>${esc(f[0])}</span><span>${esc(f[1])}</span></li>`).join('')}</ul>` : ''}
     </section>`).join('');
   $('loc').href = safeUrl(P.maps) || '#';
   $('loc').innerHTML = `${svg(I.pin)}<span><small>Location · tap for directions</small>${esc(P.place)}</span>`;
