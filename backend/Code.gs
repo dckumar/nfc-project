@@ -82,7 +82,7 @@ function doPost(e) {
 
     const lead = {
       name: clean_(d.name, 100), phone: clean_(d.phone, 30), email: clean_(d.email, 120),
-      interest: clean_(d.interest, 60), date: clean_(d.date, 20), guests: clean_(d.guests, 10),
+      interest: clean_(d.interest, 150), date: clean_(d.date, 20), guests: clean_(d.guests, 10),
       message: clean_(d.message, 1000)
     };
     if (!lead.name || !(lead.phone || lead.email)) return json_({ ok: false, error: 'Name and phone or email needed' });
