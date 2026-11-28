@@ -37,7 +37,10 @@ const FIELDS = [
   ['pavilion_listing',   'Cedar Pavilion · WedMeGood link',    'https://www.wedmegood.com/wedding-venues/Cedar-Pavilion-26320570'],
   ['theme',              'Card theme (classic, noir, champagne)', 'classic'],
   ['house_phone',        'Cedar House · phone (calls & WhatsApp)', ''],
-  ['pavilion_phone',     'Cedar Pavilion · phone (calls & WhatsApp)', '']
+  ['pavilion_phone',     'Cedar Pavilion · phone (calls & WhatsApp)', ''],
+  ['show_phone',         'Show my personal number', 'yes'],
+  ['show_house_phone',   'Show Cedar House number', 'yes'],
+  ['show_pavilion_phone','Show Cedar Pavilion number', 'yes']
 ];
 const THEMES = ['classic', 'noir', 'champagne'];
 const URL_KEYS = /(^linkedin$|^maps$|_website$|_instagram$|_brochure$|_listing$)/;
@@ -129,6 +132,7 @@ function adminSave(pin, values) {
     if (v && URL_KEYS.test(k) && !/^https?:\/\//i.test(v)) v = 'https://' + v;
     if (k === 'whatsapp') v = v.replace(/\D/g, '');
     if (k === 'theme' && THEMES.indexOf(v) < 0) v = 'classic';
+    if (/^show_/.test(k)) v = v === 'no' ? 'no' : 'yes';
     r[2] = v;
   });
   sh.getRange(2, 3, rows.length, 1).setNumberFormat('@').setValues(rows.map(r => [r[2]]));
@@ -205,6 +209,10 @@ function getProfile_() {
       if (r[0] in out) out[r[0]] = r[2];
     });
   }
+  // Hidden numbers never leave the server.
+  if (out.show_phone === 'no') { out.phone = ''; out.whatsapp = ''; }
+  if (out.show_house_phone === 'no') out.house_phone = '';
+  if (out.show_pavilion_phone === 'no') out.pavilion_phone = '';
   return out;
 }
 

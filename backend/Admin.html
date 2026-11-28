@@ -13,6 +13,11 @@ h2{font:400 21px/1.2 "Playfair Display",serif;margin:26px 0 10px;padding-top:16p
 .muted{color:#6b6660;font-size:14px;margin:0 0 18px}
 .card{background:#fff;border:1.5px solid #ece7dc;border-radius:18px;padding:18px}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
+.tog{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0ebe0}
+.tog:last-child{border-bottom:0}
+.tog input{flex:none;width:24px;height:24px;min-height:0;padding:0;accent-color:#111}
+.tog label{margin:0;flex:1;font-size:16px}
+.togst{font-size:13px;color:#6b6660;white-space:nowrap}
 select{width:100%;font:16px "Josefin Sans",sans-serif;padding:12px 13px;min-height:46px;border:1.5px solid #e0d9ca;border-radius:12px;background:#fff;color:#111}
 .swatches{display:flex;gap:12px;margin:4px 0 12px}
 .sw{width:56px;height:56px;min-height:0;padding:0;border-radius:14px;border:2px solid #e0d9ca}
@@ -85,13 +90,31 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
 {
   let PIN = '';
   const $ = id => document.getElementById(id);
-  const GROUPS = [['Card theme', k => k === 'theme'], ['You', k => k !== 'theme' && !/^(house|pavilion)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)]];
+  const GROUPS = [['Numbers shown on card', k => /^show_/.test(k)], ['Card theme', k => k === 'theme'], ['You', k => k !== 'theme' && !/^show_/.test(k) && !/^(house|pavilion)_/.test(k)], ['Cedar House', k => /^house_/.test(k)], ['Cedar Pavilion', k => /^pavilion_/.test(k)]];
 
   const field = r => {
     const wrap = document.createElement('div');
     const lab = document.createElement('label');
     lab.htmlFor = 'f_' + r[0];
     lab.textContent = r[1].replace(/^Cedar (House|Pavilion) · /, '');
+    if (/^show_/.test(r[0])) {
+      wrap.className = 'tog';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.id = 'f_' + r[0]; cb.name = r[0]; cb.checked = r[2] !== 'no';
+      const st = document.createElement('span'); st.className = 'togst';
+      const sync = () => st.textContent = cb.checked ? 'Shown' : 'Hidden';
+      sync();
+      cb.addEventListener('change', () => {
+        sync(); st.textContent += ' · saving…';
+        google.script.run
+          .withSuccessHandler(() => { sync(); st.textContent += ' ✓'; })
+          .withFailureHandler(err => { cb.checked = !cb.checked; sync(); st.textContent = err.message.replace(/^Exception: /, ''); })
+          .adminSave(PIN, { [r[0]]: cb.checked ? 'yes' : 'no' });
+      });
+      lab.textContent = r[1].replace(/^Show (\w)/, (m, c) => c.toUpperCase());
+      wrap.append(cb, lab, st);
+      return wrap;
+    }
     if (r[0] === 'theme') {
       lab.textContent = 'Theme';
       const sel = document.createElement('select');
@@ -150,7 +173,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
   $('profile').addEventListener('submit', e => {
     e.preventDefault();
     const vals = {};
-    $('fields').querySelectorAll('input,textarea,select').forEach(i => vals[i.name] = i.value);
+    $('fields').querySelectorAll('input,textarea,select').forEach(i => vals[i.name] = i.type === 'checkbox' ? (i.checked ? 'yes' : 'no') : i.value);
     const m = $('saveMsg'); m.className = 'msg'; m.textContent = 'Saving…';
     google.script.run
       .withSuccessHandler(() => { m.className = 'msg ok'; m.textContent = 'Saved. Your card page is updated.'; })
