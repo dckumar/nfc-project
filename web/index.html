@@ -61,6 +61,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 24px cal
 .lead .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
 .lead button{width:100%;margin-top:6px;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#111;font:600 17px "Josefin Sans",sans-serif;cursor:pointer}
 .lead button:disabled{opacity:.6}
+.lead input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:48px;line-height:22px;text-align:left}
+.lead input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.lead input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
+.lead .two>div{min-width:0}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .lf-msg{min-height:20px;margin:10px 0 0;font-size:14px}.lf-msg.err{color:#ffb4a8}
 .lf-done{padding:16px 0 4px}.lf-done b{font:400 22px "Playfair Display",serif;color:var(--gold)}.lf-done p{margin:6px 0 0;color:#e9e3d6}
