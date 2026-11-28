@@ -22,7 +22,7 @@ A tap-to-connect digital business card. Someone taps your NFC ring, card, keycha
 
 - **Save contact** — one tap downloads a vCard: name, phone, email, LinkedIn, both brands' websites and Instagram, brochure links.
 - **Two brands** — Cedar House (villas) and Cedar Pavilion (weddings & events), each with logo, WhatsApp enquiry (pre-written message), website, Instagram, brochure, Airbnb / WedMeGood.
-- **Lead form** — name, phone, email, interest, date, guests, message. Saved to the sheet + emailed to you. Spam trap and rate limit built in. Works via WhatsApp even before the backend is connected.
+- **Lead form** — name, phone, email, interest, date, guests, message. Saved to the sheet + emailed to you. One click in admin saves a lead to Google Contacts ("Cedar Leads" group). Spam trap and rate limit built in. Works via WhatsApp even before the backend is connected.
 - **No-code updates** — change phone, links, brochures from the admin page or straight in the Google Sheet; the ring never needs rewriting.
 - Share / copy link, Google Maps directions, works on iPhone and Android, no app needed.
 
