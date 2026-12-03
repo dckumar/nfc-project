@@ -16,6 +16,7 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pcell{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f0ece3}
 .pcell img{width:100%;height:100%;object-fit:contain;display:block}
+.pcell.round{border-radius:50%}.pcell.round img{object-fit:cover}
 .px{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1}
 .padd{display:flex!important;align-items:center;justify-content:center;aspect-ratio:1;margin:0!important;border-radius:10px;border:1.5px dashed #c9bfa8;color:#6b6660;font-size:14px!important;cursor:pointer;text-align:center}
 .tog{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0ebe0}
@@ -115,7 +116,8 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     const lab = document.createElement('label');
     lab.htmlFor = 'f_' + r[0];
     lab.textContent = r[1].replace(/^(Cedar (House|Pavilion)|BNI) · /, '').replace(/^\w/, c => c.toUpperCase());
-    if (r[0] === 'bni_logo' || r[0] === 'bni_chapter_logo') {
+    if (r[0] === 'photo' || r[0] === 'bni_logo' || r[0] === 'bni_chapter_logo') {
+      const isPhoto = r[0] === 'photo', noun = isPhoto ? 'photo' : 'logo';
       let url = String(r[2] || '');
       const box = document.createElement('div'); box.className = 'pgrid';
       const hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = r[0];
@@ -123,7 +125,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
       const draw = () => {
         hidden.value = url; box.innerHTML = '';
         if (url) {
-          const cell = document.createElement('div'); cell.className = 'pcell';
+          const cell = document.createElement('div'); cell.className = isPhoto ? 'pcell round' : 'pcell';
           const img = document.createElement('img'); img.src = url; img.alt = lab.textContent;
           const x = document.createElement('button'); x.type = 'button'; x.className = 'px'; x.setAttribute('aria-label', 'Remove ' + lab.textContent); x.textContent = '×';
           x.addEventListener('click', () => {
@@ -135,17 +137,18 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
           cell.append(img, x); box.append(cell);
         }
         const add = document.createElement('label'); add.className = 'padd';
-        add.textContent = url ? 'Replace logo' : '+ Upload logo';
+        add.textContent = url ? 'Replace ' + noun : '+ Upload ' + noun;
         const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
         fi.addEventListener('change', async () => {
           const f = fi.files[0]; if (!f) return;
           note.className = 'msg'; note.textContent = 'Uploading…';
           try {
-            const b64 = await shrink(f, 'image/png', 800);
+            const mime = isPhoto ? 'image/jpeg' : 'image/png';
+            const b64 = await shrink(f, mime, 800);
             const list = await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)
-              .adminUploadPhoto(PIN, r[0], b64, 'image/png', f.name));
+              .adminUploadPhoto(PIN, r[0], b64, mime, f.name));
             url = list[0]; draw();
-            note.className = 'msg ok'; note.textContent = 'Logo saved ✓';
+            note.className = 'msg ok'; note.textContent = isPhoto ? 'Photo saved ✓ It shows on your card within a minute.' : 'Logo saved ✓';
           } catch (err) { note.className = 'msg err'; note.textContent = String(err.message || err).replace(/^Exception: /, ''); }
         });
         add.append(fi); box.append(add);
@@ -251,7 +254,7 @@ button.ghost{background:#fff;color:#111;border:1.5px solid #e0d9ca}
     GROUPS.forEach(([title, test]) => {
       const h = document.createElement('h2'); h.textContent = title;
       const card = document.createElement('div'); card.className = 'card';
-      data.rows.filter(r => test(r[0])).sort((x, y) => (/_photos$/.test(y[0]) ? 1 : 0) - (/_photos$/.test(x[0]) ? 1 : 0)).sort((x, y) => (/_phone$/.test(y[0]) ? 1 : 0) - (/_phone$/.test(x[0]) ? 1 : 0)).forEach(r => card.append(field(r)));
+      data.rows.filter(r => test(r[0])).sort((x, y) => (/_photos$/.test(y[0]) ? 1 : 0) - (/_photos$/.test(x[0]) ? 1 : 0)).sort((x, y) => (/_phone$/.test(y[0]) ? 1 : 0) - (/_phone$/.test(x[0]) ? 1 : 0)).sort((x, y) => (y[0] === 'photo' ? 1 : 0) - (x[0] === 'photo' ? 1 : 0)).forEach(r => card.append(field(r)));
       box.append(h, card);
     });
     box.firstChild.style.borderTop = '0';
