@@ -16,6 +16,7 @@ const adminPin_ = () => String(PropertiesService.getScriptProperties().getProper
 
 const FIELDS = [
   // key,                 label shown in admin,                default value
+  ['photo',              'My photo',                           ''],
   ['first',              'First name',                         'D Chethan'],
   ['last',               'Surname',                            'Kumar'],
   ['title',              'Title',                              'Chairman'],
@@ -139,6 +140,7 @@ function adminSave(pin, values) {
     let v = String(values[k] || '').trim().slice(0, /_photos$/.test(k) ? 5000 : 500);
     if (/_photos$/.test(k)) v = v.split(/\s+/).filter(u => /^https:\/\//.test(u)).join('\n');
     if (v && URL_KEYS.test(k) && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+    if ((k === 'photo' || /_logo$/.test(k)) && v && !/^https:\/\//.test(v)) v = '';
     if (k === 'whatsapp') v = v.replace(/\D/g, '');
     if (k === 'theme' && THEMES.indexOf(v) < 0) v = 'classic';
     if (/^show_/.test(k)) v = v === 'no' ? 'no' : 'yes';
@@ -198,7 +200,7 @@ function adminSaveContact(pin, row, data) {
  */
 function adminUploadPhoto(pin, brand, base64, mime, name) {
   checkPin_(pin);
-  const single = ['bni_logo', 'bni_chapter_logo'].indexOf(brand) >= 0;   // one image, replaces the old one
+  const single = ['photo', 'bni_logo', 'bni_chapter_logo'].indexOf(brand) >= 0;   // one image, replaces the old one
   if (!single && ['house', 'pavilion'].indexOf(brand) < 0) throw new Error('Unknown section');
   if (!/^image\/(jpeg|png|webp)$/.test(String(mime))) throw new Error('Only JPG, PNG or WebP photos');
   const bytes = Utilities.base64Decode(String(base64));
